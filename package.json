@@ -20,11 +20,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/lightsoft-pe/auth"
+    "url": "git+https://github.com/LightsoftTeam/auth.git"
   },
-  "homepage": "https://github.com/lightsoft-pe/auth#readme",
+  "homepage": "https://github.com/LightsoftTeam/auth#readme",
   "bugs": {
-    "url": "https://github.com/lightsoft-pe/auth/issues"
+    "url": "https://github.com/LightsoftTeam/auth/issues"
   },
   "publishConfig": {
     "access": "public"
