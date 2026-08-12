@@ -190,6 +190,17 @@ describe('User entity', () => {
       expect(unverified.emailVerifiedAt).toBeNull()
     })
 
+    it('withEmail replaces the email and resets verification state', () => {
+      const user = makeUser({ email: makeEmail('old@example.com'), emailVerified: true, emailVerifiedAt: NOW })
+      const newEmail = makeEmail('new@example.com')
+      const updated = user.withEmail(newEmail, LATER)
+      expect(updated.email.value).toBe('new@example.com')
+      expect(updated.emailVerified).toBe(false)
+      expect(updated.emailVerifiedAt).toBeNull()
+      expect(updated.updatedAt).toBe(LATER)
+      expect(user.email.value).toBe('old@example.com') // original unchanged
+    })
+
     it('recordLogin sets lastLoginAt without bumping updatedAt', () => {
       const user = makeUser()
       const loginTime = new Date('2024-07-01T00:00:00Z')

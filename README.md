@@ -193,6 +193,9 @@ await auth.createUser({
 // Update a user — all fields are optional except id
 await auth.updateUser({
   id: userId,
+  email: 'robert@example.com', // changing the email resets emailVerified to false
+                                // (unless emailVerified is also passed in this same call);
+                                // throws UserAlreadyExistsError if another user already has it
   profile: { firstName: 'Robert', lastName: 'Jones' }, // full replace
   status: 'disabled',    // disable the account
   emailVerified: true,   // mark email as verified (sets emailVerifiedAt automatically)
@@ -370,7 +373,7 @@ try {
 | Error class | Code | Thrown when |
 |---|---|---|
 | `AuthError` | varies | Base class for all auth errors |
-| `UserAlreadyExistsError` | `USER_ALREADY_EXISTS` | `register` / `createUser` with a duplicate email |
+| `UserAlreadyExistsError` | `USER_ALREADY_EXISTS` | `register` / `createUser` with a duplicate email, or `updateUser` with an `email` already taken by another user |
 | `UserNotFoundError` | `USER_NOT_FOUND` | `updateUser`, `deleteUser`, `assignRole` with unknown id |
 | `InvalidCredentialsError` | `INVALID_CREDENTIALS` | `login` with wrong email or password (unified — no enumeration) |
 | `AccountDisabledError` | `ACCOUNT_DISABLED` | `login` when account `status === 'disabled'` (only after correct password) |

@@ -56,6 +56,8 @@ export interface CreateUserInput<TProfile = Record<string, unknown>> {
 
 export interface UpdateUserInput<TProfile = Record<string, unknown>> {
   id: string
+  /** Changing the email resets emailVerified to false unless emailVerified is also passed in this same call. */
+  email?: string
   roles?: Role[]
   password?: string
   /** Full replacement of the profile object. */

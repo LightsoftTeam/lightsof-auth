@@ -6,7 +6,7 @@ import {
   FakeClock,
   makeUser,
 } from './__fakes__/fakes.js'
-import { UserNotFoundError } from '../../domain/errors.js'
+import { UserAlreadyExistsError, UserNotFoundError } from '../../domain/errors.js'
 import { User } from '../../domain/user.js'
 import { Email } from '../../domain/email.js'
 
@@ -104,6 +104,55 @@ describe('UpdateUser', () => {
     const saved = await repo.findById('u-1')
     expect(saved?.emailVerified).toBe(true)
     expect(saved?.emailVerifiedAt).toEqual(verifyTime)
+  })
+
+  it('updates the email and resets emailVerified/emailVerifiedAt', async () => {
+    repo.seed(makeUser({
+      id: 'u-1',
+      email: 'old@b.com',
+      emailVerified: true,
+      emailVerifiedAt: new Date('2024-06-01T00:00:00Z'),
+    }))
+
+    const result = await useCase.execute({ id: 'u-1', email: 'new@b.com' })
+
+    expect(result.email).toBe('new@b.com')
+    const saved = await repo.findById('u-1')
+    expect(saved?.email.value).toBe('new@b.com')
+    expect(saved?.emailVerified).toBe(false)
+    expect(saved?.emailVerifiedAt).toBeNull()
+  })
+
+  it('keeps emailVerified true when emailVerified: true is passed alongside the new email', async () => {
+    const verifyTime = new Date('2025-03-03T00:00:00Z')
+    clock.set(verifyTime)
+    repo.seed(makeUser({ id: 'u-1', email: 'old@b.com', emailVerified: false }))
+
+    await useCase.execute({ id: 'u-1', email: 'new@b.com', emailVerified: true })
+
+    const saved = await repo.findById('u-1')
+    expect(saved?.email.value).toBe('new@b.com')
+    expect(saved?.emailVerified).toBe(true)
+    expect(saved?.emailVerifiedAt).toEqual(verifyTime)
+  })
+
+  it('is a no-op when the email is set to its current value (case-insensitive)', async () => {
+    const verifiedAt = new Date('2024-06-01T00:00:00Z')
+    repo.seed(makeUser({ id: 'u-1', email: 'same@b.com', emailVerified: true, emailVerifiedAt: verifiedAt }))
+
+    await useCase.execute({ id: 'u-1', email: 'SAME@b.com' })
+
+    const saved = await repo.findById('u-1')
+    expect(saved?.emailVerified).toBe(true)
+    expect(saved?.emailVerifiedAt).toEqual(verifiedAt)
+  })
+
+  it('throws UserAlreadyExistsError when another user already has the target email', async () => {
+    repo.seed(makeUser({ id: 'u-1', email: 'mine@b.com' }))
+    repo.seed(makeUser({ id: 'u-2', email: 'taken@b.com' }))
+
+    await expect(useCase.execute({ id: 'u-1', email: 'taken@b.com' }))
+      .rejects.toThrow(UserAlreadyExistsError)
   })
 
   it('replaces the profile (full replace)', async () => {

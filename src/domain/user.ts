@@ -169,6 +169,20 @@ export class User<TProfile = Record<string, unknown>> {
   }
 
   /**
+   * Returns a new User with the email replaced. The new address is always
+   * unverified — callers must re-confirm it through the normal verification
+   * flow, or pass `emailVerified: true` explicitly in the same update.
+   */
+  withEmail(email: Email, now: Date): User<TProfile> {
+    return this.clone({
+      email,
+      emailVerified: false,
+      emailVerifiedAt: null,
+      updatedAt: now,
+    })
+  }
+
+  /**
    * Returns a new User with the email-verified flag set.
    * Sets emailVerifiedAt to `now` when verified, null when un-verified.
    */

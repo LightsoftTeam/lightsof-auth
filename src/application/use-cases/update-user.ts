@@ -1,4 +1,5 @@
-import { UserNotFoundError } from '../../domain/errors.js'
+import { Email } from '../../domain/email.js'
+import { UserAlreadyExistsError, UserNotFoundError } from '../../domain/errors.js'
 import type { UserRepositoryPort } from '../ports/outbound/user-repository.port.js'
 import type { PasswordHasherPort } from '../ports/outbound/password-hasher.port.js'
 import type { ClockPort } from '../ports/outbound/clock.port.js'
@@ -41,6 +42,17 @@ export class UpdateUser<TProfile = Record<string, unknown>> {
 
     if (input.profile !== undefined) {
       updated = updated.withProfile(input.profile, now)
+    }
+
+    if (input.email !== undefined) {
+      const newEmail = Email.create(input.email)
+      if (!newEmail.equals(updated.email)) {
+        const existing = await this.userRepository.findByEmail(newEmail)
+        if (existing !== undefined && existing.id !== updated.id) {
+          throw new UserAlreadyExistsError(newEmail.value)
+        }
+        updated = updated.withEmail(newEmail, now)
+      }
     }
 
     if (input.status !== undefined) {
