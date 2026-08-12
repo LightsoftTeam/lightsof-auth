@@ -1,6 +1,6 @@
 {
   "name": "@lightsoft-pe/auth",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Storage-agnostic hexagonal auth library for Node.js/TypeScript: login, registration, JWT (HS256), RBAC, admin user management, and optional password reset. Ships a bundled Cosmos DB adapter.",
   "type": "module",
   "license": "MIT",
